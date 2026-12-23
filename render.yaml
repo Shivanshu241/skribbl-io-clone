@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: skribbl-io-clone
+    runtime: node
+    plan: free
+    buildCommand: npm install --no-package-lock --ignore-scripts && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        sync: false
+      - key: APP_URL
+        sync: false

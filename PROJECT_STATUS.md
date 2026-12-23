@@ -459,3 +459,31 @@ All 12 components in `src/components/` plus supporting frontend entry files were
 2. **Optional UI harmony pass** — Align `Lobby.tsx` and `RoomSettings.tsx` borders/inputs/logo with Phase 3 `.sk-game-card`.
 3. **Docker build test (optional)** — Verify `docker build` / `docker run` locally if deploying as a container.
 4. **Public deployment notes** — Deploy to a single-instance WebSocket-capable Node host (Render, Railway, Fly.io, Cloud Run). Multi-instance scaling requires Redis + `@socket.io/redis-adapter`.
+
+---
+
+## 2026-12-23 Homepage & Deployment Update
+
+### Audit Limitation
+
+The original assessment PDF/brief is not present in the repository. The requirement matrix therefore uses the criteria and feature areas supplied in the current task prompt, cross-checking the implementation and existing evidence reports.
+
+### Verified Changes
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Homepage three-column information layout | Implemented | `src/components/HomePage.tsx` now renders About, News, and How to Play inside one responsive information grid. |
+| Compact How to Play | Implemented | `src/components/HowToPlay.tsx` uses a one-page-at-a-time six-step carousel with previous/next controls, dots, existing SVG scenes, and existing CSS animations. |
+| Responsive behavior | Implemented but browser-not-verified | Desktop uses three columns; tablet uses two columns with How to Play spanning the lower row; mobile stacks vertically. |
+| TypeScript check | PASS | `npm run lint` completed with 0 errors. |
+| Production build | PASS | `npm run build` completed with 0 errors and no build warnings after the Vite config update. |
+| Production server | PASS | Static SPA, SPA fallback, `/api/health`, and Socket.IO polling were verified over HTTP. |
+| Core E2E suites | PASS | Socket, language, game-logic, edge-case, and security suites all passed before the final UI-only carousel refinement. |
+| Deployment files | Added | `Dockerfile` and `render.yaml` now prepare container and Render Web Service deployment. |
+
+### Remaining Verification Limitations
+
+- No Docker CLI is available, so container build/run remains unverified.
+- No Chromium, Firefox, Playwright, or Puppeteer is available, so desktop/tablet/mobile screenshot comparison and pointer/touch visual QA remain manual.
+- GitHub and Render account operations require the user's dashboard credentials and confirmation.
+- Live deployment URL is not created or claimed until Render deployment succeeds.

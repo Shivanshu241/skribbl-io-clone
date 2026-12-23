@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
-import { HelpCircle } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import { ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
 
 /* Reusable tiny cartoon face matching the app's original avatar style */
 function MiniAvatar({
@@ -501,59 +501,92 @@ const STEPS = [
 ] as const;
 
 export function HowToPlay() {
+  const [activeStep, setActiveStep] = useState(0);
+  const active = STEPS[activeStep];
+  const goPrevious = () => setActiveStep((current) => (current - 1 + STEPS.length) % STEPS.length);
+  const goNext = () => setActiveStep((current) => (current + 1) % STEPS.length);
+
   return (
     <section
       aria-labelledby="how-to-play-heading"
-      className="w-full max-w-[920px] sk-game-card overflow-hidden"
+      className="w-full sk-panel overflow-hidden shadow-[0_5px_0_rgba(18,40,74,0.18)]"
     >
-      <div className="px-4 py-3 bg-[#FFF7ED] border-b border-[#FBD9BA] flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="w-7 h-7 rounded-full bg-[#F97316] border-2 border-[#1B2430] flex items-center justify-center shrink-0 text-white"
-            aria-hidden="true"
-          >
-            <HelpCircle className="w-4 h-4 stroke-[2.5]" />
-          </span>
-          <h2
-            id="how-to-play-heading"
-            className="font-display text-xl font-bold text-[#1B2430] tracking-tight"
-          >
-            How to Play
-          </h2>
-        </div>
-        <span className="text-xs font-bold text-[#9A3412]">
-          Follow one round from join to victory!
+      <div className="px-4 py-3 bg-[#FFF7ED] border-b border-[#FBD9BA] flex items-center gap-2.5">
+        <span
+          className="w-7 h-7 rounded-full bg-[#F97316] border-2 border-[#1B2430] flex items-center justify-center shrink-0 text-white"
+          aria-hidden="true"
+        >
+          <HelpCircle className="w-4 h-4 stroke-[2.5]" />
         </span>
+        <h2
+          id="how-to-play-heading"
+          className="font-display text-xl font-bold text-[#1B2430] tracking-tight"
+        >
+          How to Play
+        </h2>
       </div>
 
-      <ol className="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {STEPS.map(({ step, title, badgeBg, badgeText, cardClass, description, Scene }) => (
-          <li
-            key={step}
-            className={`rounded-[9px] border-2 ${cardClass} p-3 flex flex-col gap-2.5 min-w-0`}
+      <div
+        className={`m-3 rounded-[7px] border ${active.cardClass} p-2 flex flex-col gap-2 min-w-0`}
+        role="group"
+        aria-label={`How to Play step ${activeStep + 1} of ${STEPS.length}: ${active.title}`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className="w-5 h-5 rounded-full border border-[#1B2430]/20 font-display font-bold text-[11px] flex items-center justify-center shrink-0"
+            style={{ backgroundColor: active.badgeBg, color: active.badgeText }}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className="w-6 h-6 rounded-full border border-[#1B2430]/20 font-display font-bold text-xs flex items-center justify-center shrink-0"
-                style={{ backgroundColor: badgeBg, color: badgeText }}
-              >
-                {step}
-              </span>
-              <h3 className="font-display text-[15px] font-bold text-[#1B2430] leading-tight truncate">
-                {title}
-              </h3>
-            </div>
+            {active.step}
+          </span>
+          <h3 className="font-display text-[13px] font-bold text-[#1B2430] leading-tight">
+            {active.title}
+          </h3>
+        </div>
 
-            <div className="w-full overflow-hidden rounded-[8px]">
-              <Scene />
-            </div>
+        <div className="w-full overflow-hidden rounded-[8px]">
+          <active.Scene />
+        </div>
 
-            <p className="text-[12.5px] leading-snug text-[#42526A] font-medium">
-              {description}
-            </p>
-          </li>
-        ))}
-      </ol>
+        <p className="text-[12.5px] leading-snug text-[#42526A] font-medium">
+          {active.description}
+        </p>
+
+        <nav className="mt-auto flex items-center justify-between gap-2" aria-label="Tutorial pages">
+          <button
+            type="button"
+            onClick={goPrevious}
+            className="h-8 w-8 rounded-[6px] border-2 border-[#C2CFE0] bg-white text-[#1B2430] inline-flex items-center justify-center hover:border-[#2D86F7] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D86F7]"
+            aria-label="Previous tutorial step"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
+
+          <div className="flex items-center justify-center gap-1.5" role="tablist" aria-label="Choose tutorial step">
+            {STEPS.map((step, index) => (
+              <button
+                key={step.step}
+                type="button"
+                onClick={() => setActiveStep(index)}
+                className={`h-2.5 rounded-full border border-[#94A3B8] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D86F7] ${
+                  index === activeStep ? 'w-5 bg-[#2D86F7]' : 'w-2.5 bg-white'
+                }`}
+                aria-label={`Show ${step.title}`}
+                aria-selected={index === activeStep}
+                role="tab"
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            className="h-8 w-8 rounded-[6px] border-2 border-[#C2CFE0] bg-white text-[#1B2430] inline-flex items-center justify-center hover:border-[#2D86F7] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D86F7]"
+            aria-label="Next tutorial step"
+          >
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </nav>
+      </div>
     </section>
   );
 }

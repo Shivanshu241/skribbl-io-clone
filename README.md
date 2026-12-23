@@ -159,6 +159,36 @@ npx tsx tests/e2e-game-logic.ts
 npx tsx tests/e2e-edge-cases.ts
 ```
 
+## Homepage Information Layout
+
+The homepage uses a responsive official-style information grid below the play panel:
+
+- Desktop (`lg` and wider): About, News, and a compact six-page How to Play carousel in three columns.
+- Tablet: About and News in two columns, with How to Play spanning the lower row.
+- Mobile: About, News, and How to Play stack vertically.
+
+The How to Play carousel preserves all six illustrated scenes and their existing animations. It includes previous/next controls and page indicators.
+
+## Render Deployment
+
+The repository includes `render.yaml` for a single Web Service deployment:
+
+1. Push this branch to GitHub.
+2. In Render, choose **New + > Blueprint** and select the repository.
+3. Confirm the generated Web Service.
+4. Leave `CORS_ORIGIN` empty when the frontend and Socket.IO backend are served from the same Render URL.
+5. Set `APP_URL` to the final Render URL after the first deployment.
+6. Verify `https://YOUR-SERVICE.onrender.com/api/health`.
+
+Render settings:
+
+- Build command: `npm install --no-package-lock --ignore-scripts && npm run build`
+- Start command: `npm start`
+- Health check: `/api/health`
+- Required runtime: Node.js 20 or 22
+
+The current in-memory room implementation is intended for a single Render Web Service instance. It does not survive restarts or horizontally scale across replicas.
+
 ### Docker Build & Run (Unverified inside sandbox container)
 
 ```bash

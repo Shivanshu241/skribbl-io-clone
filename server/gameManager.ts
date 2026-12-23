@@ -867,6 +867,7 @@ export class GameManager {
     const candidates = Array.from(this.rooms.values()).filter(
       (r) =>
         r.settings.isPublic &&
+        r.phase !== 'GAME_OVER' &&
         r.settings.language === preferredLang &&
         r.players.length < r.settings.maxPlayers &&
         r.players.some((p) => p.connected)

@@ -244,7 +244,7 @@ export function GameLayout({
         <WordSelection
           isDrawer={isDrawer}
           drawer={drawer}
-          choices={wordChoices}
+          choices={isDrawer ? wordChoices : []}
           timer={room.timer}
           onSelectWord={onSelectWord}
         />

@@ -1,0 +1,6 @@
+{
+  "name": "InkGuess",
+  "description": "Real-time multiplayer drawing and guessing game with live HTML5 canvas synchronization, server-authoritative rounds, hints, and leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -36,6 +36,7 @@ export function WordSelection({
               key={word}
               type="button"
               onClick={() => onSelectWord(word)}
+              disabled={timer <= 0}
               className="sk-tool-btn px-4 sm:px-5 py-2 sm:py-3 min-w-[104px] sm:min-w-[132px] rounded-[9px] bg-white hover:bg-[#FEF08A] text-[#1B2430] border-2 border-[#1B2430] border-b-[4px] font-display text-sm sm:text-lg font-bold capitalize shadow-[0_4px_0_rgba(10,20,40,0.35)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FEF08A]"
             >
               {word}

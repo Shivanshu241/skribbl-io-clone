@@ -78,6 +78,8 @@ export default function App() {
   const pendingCanvasSyncRef = useRef<CanvasAction[] | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const playerIdRef = useRef<string | null>(null);
+  const roomPhaseRef = useRef<RoomStateView['phase'] | null>(null);
+  const selectionPendingRef = useRef(false);
 
   useEffect(() => {
     playerIdRef.current = playerId;
@@ -108,6 +110,8 @@ export default function App() {
     (data: JoinSuccessPayload) => {
       setPlayerId(data.playerId);
       setRoom(data.state);
+      roomPhaseRef.current = data.state.phase;
+      selectionPendingRef.current = false;
       setSecretWord(data.secretWord ?? null);
       setWordChoices(data.wordChoices ?? []);
       setIsSpectator(Boolean(data.isSpectator));
@@ -166,18 +170,18 @@ export default function App() {
     };
 
     const onRoomState = (nextState: RoomStateView) => {
-      setRoom((prev) => {
-        if (prev && prev.phase !== nextState.phase) {
-          if (nextState.phase === 'WORD_SELECTION' || nextState.phase === 'LOBBY') {
-            setSecretWord(null);
-            setWordChoices([]);
-            setReplayData(null);
-          } else if (nextState.phase === 'DRAWING') {
-            setReplayData(null);
-          }
+      if (roomPhaseRef.current !== nextState.phase) {
+        roomPhaseRef.current = nextState.phase;
+        selectionPendingRef.current = false;
+        if (nextState.phase === 'WORD_SELECTION' || nextState.phase === 'LOBBY') {
+          setSecretWord(null);
+          setWordChoices([]);
+          setReplayData(null);
+        } else if (nextState.phase === 'DRAWING') {
+          setReplayData(null);
         }
-        return nextState;
-      });
+      }
+      setRoom(nextState);
     };
 
     const onRoomKicked = (payload: { reason?: string }) => {
@@ -186,6 +190,8 @@ export default function App() {
       pendingCanvasSyncRef.current = null;
       setRoom(null);
       setPlayerId(null);
+      roomPhaseRef.current = null;
+      selectionPendingRef.current = false;
       setSecretWord(null);
       setWordChoices([]);
       setIsSpectator(false);
@@ -195,7 +201,8 @@ export default function App() {
     };
 
     const onWordChoices = (payload: { choices: string[] }) => {
-      setWordChoices(payload.choices || []);
+      if (roomPhaseRef.current !== 'WORD_SELECTION' || !Array.isArray(payload?.choices)) return;
+      setWordChoices(payload.choices);
       setSecretWord(null);
     };
 
@@ -406,6 +413,8 @@ export default function App() {
     pendingCanvasSyncRef.current = null;
     setRoom(null);
     setPlayerId(null);
+    roomPhaseRef.current = null;
+    selectionPendingRef.current = false;
     setSecretWord(null);
     setWordChoices([]);
     setIsSpectator(false);
@@ -440,8 +449,22 @@ export default function App() {
   };
 
   const handleSelectWord = (word: string) => {
+    if (
+      selectionPendingRef.current ||
+      roomPhaseRef.current !== 'WORD_SELECTION' ||
+      !room ||
+      room.phase !== 'WORD_SELECTION' ||
+      room.timer <= 0
+    ) {
+      return;
+    }
+
+    selectionPendingRef.current = true;
     getSocket().emit(SOCKET_EVENTS.GAME_SELECT_WORD, { word }, (res: AckResult) => {
-      if (!res?.ok && res?.error) showToast(res.error);
+      if (!res?.ok) {
+        selectionPendingRef.current = false;
+        if (res?.error) showToast(res.error);
+      }
     });
   };
 

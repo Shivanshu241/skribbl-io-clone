@@ -598,13 +598,13 @@ export function HomePage({
           </section>
         )}
 
-        {/* About & News / What's New — visually distinct, clean two-column cards */}
+        {/* Official-style three-column homepage information section */}
         <section
           aria-label="About and features"
-          className="w-full max-w-[920px] grid grid-cols-1 md:grid-cols-2 gap-4"
+          className="w-full max-w-[960px] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 items-start gap-3"
         >
           {/* About Panel */}
-          <article className="sk-panel overflow-hidden shadow-[0_5px_0_rgba(18,40,74,0.18)] flex flex-col">
+          <article className="sk-panel w-full overflow-hidden shadow-[0_5px_0_rgba(18,40,74,0.18)] flex flex-col">
             <div className="px-4 py-3 bg-[#EFF6FF] border-b border-[#D2E2F8] flex items-center gap-2.5">
               <PaletteIcon />
               <h2 className="font-display text-xl font-bold text-[#1B2430] tracking-tight">
@@ -628,17 +628,17 @@ export function HomePage({
             </div>
           </article>
 
-          {/* Scrollable News / What's New Panel (implemented features only) */}
-          <article className="sk-panel overflow-hidden shadow-[0_5px_0_rgba(18,40,74,0.18)] flex flex-col">
+          {/* Scrollable News Panel (implemented features only) */}
+          <article className="sk-panel w-full overflow-hidden shadow-[0_5px_0_rgba(18,40,74,0.18)] flex flex-col">
             <div className="px-4 py-3 bg-[#F0FDF4] border-b border-[#CBEFD8] flex items-center gap-2.5">
               <SparkBadgeIcon />
               <h2 className="font-display text-xl font-bold text-[#1B2430] tracking-tight">
-                What&apos;s New
+                News
               </h2>
             </div>
             <ul
               aria-label="Included game features"
-              className="p-3 sm:p-4 max-h-[240px] overflow-y-auto ink-scroll space-y-2.5 divide-y divide-[#EEF2F7]"
+              className="p-3 sm:p-4 max-h-[520px] md:max-h-[360px] lg:max-h-[520px] overflow-y-auto ink-scroll space-y-2.5 divide-y divide-[#EEF2F7]"
             >
               {NEWS_FEATURES.map((item) => (
                 <li
@@ -658,10 +658,12 @@ export function HomePage({
               ))}
             </ul>
           </article>
-        </section>
 
-        {/* Connected 6-step illustrated animated How to Play guide */}
-        <HowToPlay />
+          <div className="w-full md:col-span-2 lg:col-span-1">
+            {/* Connected 6-step illustrated animated How to Play guide */}
+            <HowToPlay />
+          </div>
+        </section>
 
         {/* Quiet, balanced footer with live server connection */}
         <footer className="w-full max-w-[920px] pt-1 pb-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-semibold text-white/95 drop-shadow-[0_1px_1px_rgba(18,38,70,0.28)]">

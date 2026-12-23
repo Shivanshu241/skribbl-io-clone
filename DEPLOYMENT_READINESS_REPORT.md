@@ -77,3 +77,15 @@ curl -i http://127.0.0.1:3000/api/health
   2. Test `docker build` / `docker run` if deploying via `Dockerfile` (currently **NOT VERIFIED** in this container).
   3. Set `CORS_ORIGIN` only if serving frontend and backend from separate domains; leave unset for same-origin deployments.
   4. Do not commit `.env` files or secrets (`.gitignore` already excludes `.env*`).
+
+## 2026-12-23 Verification Update
+
+- `npm run lint`: **PASS** (`tsc --noEmit`, 0 errors).
+- `npm run build`: **PASS** (clean Vite production build; no build warnings after `vite.config.ts` was updated).
+- Production static SPA: **PASS** (`/` and a non-API fallback route both returned HTTP 200).
+- Production health endpoint: **PASS** (`/api/health` returned HTTP 200).
+- Production Socket.IO polling handshake: **PASS**.
+- Core, language, game-logic, edge-case, and security E2E suites: **PASS**.
+- Docker CLI build: **NOT RUN** because Docker is unavailable in this environment.
+- Live browser and screenshot QA: **NOT VERIFIED**.
+- Added [Dockerfile](Dockerfile) and [render.yaml](render.yaml) for Render and container deployment.
